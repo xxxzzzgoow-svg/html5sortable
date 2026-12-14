@@ -202,6 +202,9 @@ sortable('.sortable', {
     items: ':not(.disabled)'
 });
 ```
+
+Children that do not match `items` are set to `draggable="false"` and cannot be sorted.
+
 ### handle
 Use the `handle` option to restrict drag start to the specified element:
 

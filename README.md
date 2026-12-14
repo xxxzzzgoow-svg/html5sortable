@@ -154,7 +154,9 @@ sortable('.sortable')[0].addEventListener('sortstop', function(e) {
 
 ### sortupdate
 
-Use `sortupdate` event if you want to do something when the order changes (e.g. storing the new order):
+Use `sortupdate` event if you want to do something when the order changes (e.g. storing the new order).
+
+When an item moves between connected lists, `sortupdate` is dispatched on both the origin container and the destination container.
 
 ``` javascript
 sortable('.sortable')[0].addEventListener('sortupdate', function(e) {

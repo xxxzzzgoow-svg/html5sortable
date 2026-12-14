@@ -540,7 +540,7 @@ export default function sortable (sortableElements, options: configuration|objec
        * Fires Custom Event - 'sortupdate'
        */
       if (originElementIndex !== destinationElementIndex || originContainer !== destinationContainer) {
-        sortableElement.dispatchEvent(new CustomEvent('sortupdate', {
+        const sortupdate = {
           detail: {
             origin: {
               elementIndex: originElementIndex,
@@ -558,7 +558,14 @@ export default function sortable (sortableElements, options: configuration|objec
             },
             item: dragging
           }
-        }))
+        }
+        sortableElement.dispatchEvent(new CustomEvent('sortupdate', sortupdate))
+        // Drop is received by the destination list. Also notify the origin so a
+        // connected list hears sortupdate when an item leaves it, including
+        // when that item was the last one (#149).
+        if (originContainer && originContainer !== destinationContainer) {
+          originContainer.dispatchEvent(new CustomEvent('sortupdate', sortupdate))
+        }
       }
     })
 

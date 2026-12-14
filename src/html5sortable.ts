@@ -170,6 +170,12 @@ const destroySortable = function (sortableElement) {
   off(handles, 'mousedown')
   removeItemEvents(items)
   removeItemData(items)
+  // Drop the draggable="false" marker set on children excluded by `items`.
+  Array.from(sortableElement.children).forEach((child) => {
+    if (items.indexOf(child) === -1) {
+      removeAttr(child, 'draggable')
+    }
+  })
   removeStoreData(items)
   removeStoreData([sortableElement])
   removeContainerEvents(originContainer, previousContainer)
@@ -187,6 +193,14 @@ const enableSortable = function (sortableElement) {
   attr(sortableElement, 'aria-dropeffect', 'move')
   data(sortableElement, '_disabled', 'false')
   attr(handles, 'draggable', 'true')
+  // Children excluded by the items selector must not start a native drag.
+  // Leaving them at draggable="auto" lets the browser drag them, after which
+  // dragstart treats them as sortable items (#477, #885).
+  Array.from(sortableElement.children).forEach((child) => {
+    if (items.indexOf(child) === -1) {
+      attr(child, 'draggable', 'false')
+    }
+  })
   // enable hover class
   enableHoverClass(sortableElement, true)
   // @todo: remove this fix
@@ -337,6 +351,12 @@ export default function sortable (sortableElements, options: configuration|objec
 
       const sortableContainer = findSortable(target, e)
       const dragItem = findDragElement(sortableContainer, target)
+      // A descendant of an excluded item (an image or a link, for example) can
+      // still fire dragstart. Never sort an element outside the items selector.
+      if (filter(sortableContainer.children, options.items).indexOf(dragItem) === -1) {
+        e.preventDefault()
+        return
+      }
 
       // grab values
       originItemsBeforeUpdate = filter(sortableContainer.children, options.items)

@@ -98,7 +98,7 @@ export class Store implements StoreInterface {
    * @param {any} value
    * @return {void}
    */
-  setData (key: string, value: Function): void {
+  setData (key: string, value: any): void {
     if (typeof key !== 'string') {
       throw new Error('The key must be a string.')
     }
